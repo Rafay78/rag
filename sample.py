@@ -1,5 +1,6 @@
 """Generate an original, nine-page PDF about a fictional community makerspace."""
 
+import argparse
 from pathlib import Path
 
 from reportlab.lib.styles import getSampleStyleSheet
@@ -44,6 +45,8 @@ def make_sample(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    path = Path("sample.pdf")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("sample.pdf"))
+    path = parser.parse_args().output
     make_sample(path)
     print(f"Wrote {path}")
