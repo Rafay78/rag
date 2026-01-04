@@ -1,0 +1,6 @@
+numpy==1.26.4
+pypdf==5.9.0
+reportlab==4.4.3
+sentence-transformers==5.1.2
+transformers==4.57.3
+sentencepiece==0.2.1
