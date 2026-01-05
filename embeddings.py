@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -21,7 +22,14 @@ def extract_chunks(pdf: Path, tokenizer, size: int = 200, overlap: int = 40) -> 
     if not 0 <= overlap < size:
         raise ValueError("Require 0 <= overlap < chunk size.")
     chunks = []
-    for page_number, page in enumerate(PdfReader(pdf).pages, start=1):
+    try:
+        reader = PdfReader(pdf)
+        if reader.is_encrypted:
+            raise ValueError("Remove PDF encryption before indexing.")
+        pages = reader.pages
+    except PdfReadError as error:
+        raise ValueError(f"Cannot read PDF: {pdf}") from error
+    for page_number, page in enumerate(pages, start=1):
         text = " ".join((page.extract_text() or "").split())
         if not text:
             continue
