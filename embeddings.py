@@ -65,4 +65,8 @@ if __name__ == "__main__":
     parser.add_argument("pdf", type=Path)
     parser.add_argument("--output", type=Path, default=Path("index.npz"))
     args = parser.parse_args()
-    print(f"Indexed {build_index(args.pdf, args.output)} passages in {args.output}.")
+    try:
+        count = build_index(args.pdf, args.output)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Error: {error}\n")
+    print(f"Indexed {count} passages in {args.output}.")
