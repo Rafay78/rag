@@ -50,6 +50,10 @@ def extract_chunks(pdf: Path, tokenizer, size: int = 200, overlap: int = 40) -> 
 
 
 def build_index(pdf: Path, output: Path) -> int:
+    if not pdf.is_file():
+        raise ValueError(f"PDF file does not exist: {pdf}")
+    if pdf.resolve() == output.resolve():
+        raise ValueError("Index output must differ from the input PDF.")
     encoder = load_encoder()
     size = min(200, encoder.max_seq_length - encoder.tokenizer.num_special_tokens_to_add())
     chunks = extract_chunks(pdf, encoder.tokenizer, size=size, overlap=min(40, size // 5))
