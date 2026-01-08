@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from pypdf import PdfReader
@@ -59,8 +60,15 @@ def build_index(pdf: Path, output: Path) -> int:
     chunks = extract_chunks(pdf, encoder.tokenizer, size=size, overlap=min(40, size // 5))
     vectors = encoder.encode([chunk["text"] for chunk in chunks], normalize_embeddings=True)
     metadata = {"model": EMBEDDING_MODEL, "source": pdf.name, "chunks": chunks}
-    with output.open("wb") as stream:
-        np.savez_compressed(stream, vectors=vectors, metadata=json.dumps(metadata))
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=output.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            np.savez_compressed(stream, vectors=vectors, metadata=json.dumps(metadata))
+        temporary.replace(output)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return len(chunks)
 
 
