@@ -59,7 +59,9 @@ def build_index(pdf: Path, output: Path) -> int:
     size = min(200, encoder.max_seq_length - encoder.tokenizer.num_special_tokens_to_add())
     chunks = extract_chunks(pdf, encoder.tokenizer, size=size, overlap=min(40, size // 5))
     vectors = encoder.encode([chunk["text"] for chunk in chunks], normalize_embeddings=True)
-    metadata = {"model": EMBEDDING_MODEL, "source": pdf.name, "chunks": chunks}
+    metadata = {
+        "version": 1, "model": EMBEDDING_MODEL, "source": pdf.name, "chunks": chunks,
+    }
     temporary = None
     try:
         with NamedTemporaryFile(dir=output.parent, delete=False) as stream:

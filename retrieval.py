@@ -20,6 +20,8 @@ def retrieve(index: Path, question: str, top_k: int = 3) -> tuple[str, list[dict
     with np.load(index, allow_pickle=False) as data:
         metadata = json.loads(data["metadata"].item())
         vectors = data["vectors"]
+    if metadata.get("version", 1) != 1:
+        raise ValueError("Unsupported index version. Rebuild the index.")
     if metadata["model"] != EMBEDDING_MODEL:
         raise ValueError("The index uses a different embedding model. Rebuild it.")
     encoder = load_encoder()
