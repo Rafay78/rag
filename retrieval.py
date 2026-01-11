@@ -17,9 +17,12 @@ def rank(vectors, query, chunks: list[dict], top_k: int) -> list[dict]:
 
 
 def retrieve(index: Path, question: str, top_k: int = 3) -> tuple[str, list[dict]]:
-    with np.load(index, allow_pickle=False) as data:
-        metadata = json.loads(data["metadata"].item())
-        vectors = data["vectors"]
+    try:
+        with np.load(index, allow_pickle=False) as data:
+            metadata = json.loads(data["metadata"].item())
+            vectors = data["vectors"]
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Invalid index. Rebuild it from the source PDF.") from error
     if metadata.get("version", 1) != 1:
         raise ValueError("Unsupported index version. Rebuild the index.")
     if metadata["model"] != EMBEDDING_MODEL:
