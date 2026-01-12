@@ -23,6 +23,14 @@ def retrieve(index: Path, question: str, top_k: int = 3) -> tuple[str, list[dict
             vectors = data["vectors"]
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Invalid index. Rebuild it from the source PDF.") from error
+    required = {"source", "model", "chunks"}
+    if not isinstance(metadata, dict) or not required.issubset(metadata):
+        raise ValueError("Index metadata is incomplete. Rebuild the index.")
+    chunks = metadata["chunks"]
+    if not isinstance(chunks, list) or vectors.ndim != 2 or len(vectors) != len(chunks):
+        raise ValueError("Index passages and vectors do not match. Rebuild the index.")
+    if not len(vectors) or not np.issubdtype(vectors.dtype, np.floating):
+        raise ValueError("Index has no usable vectors. Rebuild the index.")
     if metadata.get("version", 1) != 1:
         raise ValueError("Unsupported index version. Rebuild the index.")
     if metadata["model"] != EMBEDDING_MODEL:
