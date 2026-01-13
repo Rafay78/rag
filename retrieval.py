@@ -39,4 +39,6 @@ def retrieve(index: Path, question: str, top_k: int = 3) -> tuple[str, list[dict
     if len(encoder.tokenizer(question, truncation=False)["input_ids"]) > encoder.max_seq_length:
         raise ValueError("Question is too long for the embedding model.")
     query = encoder.encode(question, normalize_embeddings=True)
+    if vectors.shape[1] != len(query):
+        raise ValueError("Index vector dimensions do not match the model. Rebuild the index.")
     return metadata["source"], rank(vectors, query, metadata["chunks"], top_k)
