@@ -50,7 +50,9 @@ def extract_chunks(pdf: Path, tokenizer, size: int = 200, overlap: int = 40) -> 
     return chunks
 
 
-def build_index(pdf: Path, output: Path) -> int:
+def build_index(pdf: Path, output: Path, batch_size: int = 32) -> int:
+    if batch_size < 1:
+        raise ValueError("Batch size must be at least 1.")
     if not pdf.is_file():
         raise ValueError(f"PDF file does not exist: {pdf}")
     if pdf.resolve() == output.resolve():
@@ -58,7 +60,11 @@ def build_index(pdf: Path, output: Path) -> int:
     encoder = load_encoder()
     size = min(200, encoder.max_seq_length - encoder.tokenizer.num_special_tokens_to_add())
     chunks = extract_chunks(pdf, encoder.tokenizer, size=size, overlap=min(40, size // 5))
-    vectors = encoder.encode([chunk["text"] for chunk in chunks], normalize_embeddings=True)
+    vectors = encoder.encode(
+        [chunk["text"] for chunk in chunks],
+        batch_size=batch_size,
+        normalize_embeddings=True,
+    )
     metadata = {
         "version": 1, "model": EMBEDDING_MODEL, "source": pdf.name, "chunks": chunks,
     }
@@ -78,9 +84,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdf", type=Path)
     parser.add_argument("--output", type=Path, default=Path("index.npz"))
+    parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args()
     try:
-        count = build_index(args.pdf, args.output)
+        count = build_index(args.pdf, args.output, args.batch_size)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
     print(f"Indexed {count} passages in {args.output}.")
