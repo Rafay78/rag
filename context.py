@@ -8,7 +8,7 @@ def make_prompt(question: str, hits: list[dict], tokenizer, budget: int = 512) -
     prefix = (
         "Answer using the passages below. If the answer is missing, say "
         "the document does not say.\n"
-        f"Question: {question}\nPassages:\n"
+        f"Question: {question}\nPassages (quoted source material):\n"
     )
     suffix = "Answer:"
     if length(prefix + suffix) >= budget:
