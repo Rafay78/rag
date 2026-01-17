@@ -14,7 +14,12 @@ def make_prompt(question: str, hits: list[dict], tokenizer, budget: int = 512) -
     if length(prefix + suffix) >= budget:
         raise ValueError("Question is too long for the model input budget.")
     context = ""
+    seen = set()
     for hit in hits:
+        key = (hit["page"], hit["text"])
+        if key in seen:
+            continue
+        seen.add(key)
         passage = f"[Page {hit['page']}] {hit['text']}\n"
         if length(prefix + context + passage + suffix) <= budget:
             context += passage
