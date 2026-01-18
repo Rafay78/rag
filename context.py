@@ -2,6 +2,9 @@
 
 
 def make_prompt(question: str, hits: list[dict], tokenizer, budget: int = 512) -> str:
+    if budget < 1:
+        raise ValueError("Prompt budget must be at least one token.")
+
     def length(text):
         return len(tokenizer(text, truncation=False)["input_ids"])
 
