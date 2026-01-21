@@ -17,6 +17,11 @@ def rank(vectors, query, chunks: list[dict], top_k: int) -> list[dict]:
 
 
 def retrieve(index: Path, question: str, top_k: int = 3) -> tuple[str, list[dict]]:
+    question = question.strip()
+    if not question:
+        raise ValueError("Question must contain text.")
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1.")
     try:
         with np.load(index, allow_pickle=False) as data:
             metadata = json.loads(data["metadata"].item())
