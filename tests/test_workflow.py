@@ -1,7 +1,10 @@
 import re
 import unittest
 
+import numpy as np
+
 from context import make_prompt
+from retrieval import rank
 
 
 class WordTokenizer:
@@ -21,3 +24,12 @@ class PromptTests(unittest.TestCase):
         self.assertNotIn("[Page 1]", prompt)
         self.assertEqual(prompt.count("[Page 2]"), 1)
         self.assertTrue(prompt.endswith("Answer:"))
+
+
+class RankingTests(unittest.TestCase):
+    def test_preserves_order_on_ties_and_caps_results(self):
+        vectors = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]])
+        chunks = [{"page": page, "text": str(page)} for page in (1, 2, 3)]
+        hits = rank(vectors, np.array([1.0, 0.0]), chunks, top_k=10)
+        self.assertEqual([hit["page"] for hit in hits], [1, 3, 2])
+        self.assertEqual([hit["score"] for hit in hits], [1.0, 1.0, 0.0])
