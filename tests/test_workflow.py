@@ -1,10 +1,14 @@
+from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
 
 from context import make_prompt
+from embeddings import extract_chunks
 from retrieval import rank
+from sample import make_sample
 
 
 class WordTokenizer:
@@ -33,3 +37,13 @@ class RankingTests(unittest.TestCase):
         hits = rank(vectors, np.array([1.0, 0.0]), chunks, top_k=10)
         self.assertEqual([hit["page"] for hit in hits], [1, 3, 2])
         self.assertEqual([hit["score"] for hit in hits], [1.0, 1.0, 0.0])
+
+
+class PdfTests(unittest.TestCase):
+    def test_sample_passages_keep_pdf_page_numbers(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "handbook.pdf"
+            make_sample(path)
+            chunks = extract_chunks(path, WordTokenizer())
+        self.assertEqual([chunk["page"] for chunk in chunks], list(range(1, 10)))
+        self.assertIn("Tuesdays at 6 p.m.", chunks[2]["text"])
