@@ -47,3 +47,13 @@ class PdfTests(unittest.TestCase):
             chunks = extract_chunks(path, WordTokenizer())
         self.assertEqual([chunk["page"] for chunk in chunks], list(range(1, 10)))
         self.assertIn("Tuesdays at 6 p.m.", chunks[2]["text"])
+
+    def test_small_chunks_overlap_without_crossing_pages(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "handbook.pdf"
+            make_sample(path)
+            chunks = extract_chunks(path, WordTokenizer(), size=12, overlap=3)
+        first_page = [chunk["text"].split() for chunk in chunks if chunk["page"] == 1]
+        self.assertGreater(len(first_page), 1)
+        self.assertEqual(first_page[0][-3:], first_page[1][:3])
+        self.assertTrue(all(len(chunk["text"].split()) <= 12 for chunk in chunks))
