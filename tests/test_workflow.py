@@ -7,7 +7,7 @@ import numpy as np
 
 from context import make_prompt
 from embeddings import extract_chunks
-from retrieval import rank
+from retrieval import rank, retrieve
 from sample import make_sample
 
 
@@ -57,3 +57,12 @@ class PdfTests(unittest.TestCase):
         self.assertGreater(len(first_page), 1)
         self.assertEqual(first_page[0][-3:], first_page[1][:3])
         self.assertTrue(all(len(chunk["text"].split()) <= 12 for chunk in chunks))
+
+
+class IndexTests(unittest.TestCase):
+    def test_rejects_malformed_index_before_model_loading(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "broken.npz"
+            np.savez(path, metadata="{}", vectors=np.ones((1, 2)))
+            with self.assertRaisesRegex(ValueError, "metadata is incomplete"):
+                retrieve(path, "Where is the workshop?")
