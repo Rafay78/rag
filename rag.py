@@ -1,6 +1,7 @@
 """Ask a question about an indexed PDF or inspect the retrieved passages."""
 
 import argparse
+import json
 from pathlib import Path
 
 from context import make_prompt
@@ -27,6 +28,7 @@ def main() -> None:
     parser.add_argument("--index", type=Path, default=Path("index.npz"))
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--retrieve-only", action="store_true")
+    parser.add_argument("--json", action="store_true", help="Print a JSON result.")
     args = parser.parse_args()
     question = args.question.strip()
     if not question:
@@ -35,10 +37,14 @@ def main() -> None:
         parser.error("--top-k must be at least 1")
     try:
         source, hits = retrieve(args.index, question, args.top_k)
-        if not args.retrieve_only:
-            print(generate(question, hits))
+        answer = None if args.retrieve_only else generate(question, hits)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
+    if args.json:
+        print(json.dumps({"source": source, "answer": answer, "passages": hits}, ensure_ascii=False))
+        return
+    if answer is not None:
+        print(answer)
     print(f"\nRetrieved passages from {source}")
     for hit in hits:
         print(f"Page {hit['page']} ({hit['score']:.3f}): {hit['text']}")
