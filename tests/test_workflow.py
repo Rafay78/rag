@@ -1,7 +1,13 @@
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+import rag
 
 import numpy as np
 
@@ -66,3 +72,20 @@ class IndexTests(unittest.TestCase):
             np.savez(path, metadata="{}", vectors=np.ones((1, 2)))
             with self.assertRaisesRegex(ValueError, "metadata is incomplete"):
                 retrieve(path, "Where is the workshop?")
+
+
+class CliTests(unittest.TestCase):
+    def test_retrieval_json_has_sources_without_generation(self):
+        hits = [{"page": 3, "text": "Tuesday", "score": 0.9}]
+        output = StringIO()
+        with (
+            patch("sys.argv", ["rag.py", "When?", "--retrieve-only", "--json"]),
+            patch("rag.retrieve", return_value=("sample.pdf", hits)),
+            patch("rag.generate") as generate,
+            redirect_stdout(output),
+        ):
+            rag.main()
+        generate.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue()), {
+            "source": "sample.pdf", "answer": None, "passages": hits,
+        })
