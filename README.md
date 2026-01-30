@@ -48,3 +48,10 @@ The January author dates mark reconstructed milestones. The committer dates reco
 | Jan 29 | Connect retrieval to local generation and document the workflow |
 
 The sequence uses techniques available by January 2026. See the linked model cards for the embedding and generation models.
+
+## Troubleshooting and checks
+
+- Use `--batch-size 8` on the indexing command if the default batch is too large for your machine.
+- Rebuild the index after replacing the source PDF or if loading reports incompatible metadata.
+- Add `--json` to the query command for structured output. With `--retrieve-only`, the answer field is null.
+- Run `python -m unittest discover -s tests -v` to check PDF extraction, chunk overlap, ranking, prompt limits, and CLI output. These checks do not download models.
