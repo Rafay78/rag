@@ -55,3 +55,8 @@ The sequence uses techniques available by January 2026. See the linked model car
 - Rebuild the index after replacing the source PDF or if loading reports incompatible metadata.
 - Add `--json` to the query command for structured output. With `--retrieve-only`, the answer field is null.
 - Run `python -m unittest discover -s tests -v` to check PDF extraction, chunk overlap, ranking, prompt limits, and CLI output. These checks do not download models.
+
+The expanded reconstruction adds a substantive milestone for every missing
+January author date. Those additions build on the merged weekly baseline,
+so Git ancestry shows the weekly milestones first. Committer dates record when
+the reconstruction was assembled.
