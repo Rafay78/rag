@@ -1,7 +1,9 @@
 """Generate an original, nine-page PDF about a fictional community makerspace."""
 
+import argparse
 from pathlib import Path
 
+from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate
 
@@ -40,10 +42,19 @@ def make_sample(path: Path) -> None:
             Paragraph(rule, styles["BodyText"]),
             Paragraph(detail, styles["BodyText"]),
         ])
-    SimpleDocTemplate(str(path), title="Cedar Lane Makerspace Handbook").build(story)
+    document = SimpleDocTemplate(
+        str(path), pagesize=letter, title="Cedar Lane Makerspace Handbook",
+    )
+
+    def number_page(canvas, doc):
+        canvas.drawRightString(letter[0] - 72, 36, f"Page {doc.page}")
+
+    document.build(story, onFirstPage=number_page, onLaterPages=number_page)
 
 
 if __name__ == "__main__":
-    path = Path("sample.pdf")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("sample.pdf"))
+    path = parser.parse_args().output
     make_sample(path)
     print(f"Wrote {path}")
